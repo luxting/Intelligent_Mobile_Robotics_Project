@@ -18,7 +18,7 @@ goal = (18,18,3)
 # path = [[0,0,0],[1,1,1],[2,2,2],[3,3,3]]
 planner = PathPlanner(env,start,goal,res=0.5,epsilon=0.25,weight=1.0)
 path = planner.astar()
-
+# path_simplified = planner.simplify_path(path)
 # --------------------------------------------------------------------------------------------------- #
 
 

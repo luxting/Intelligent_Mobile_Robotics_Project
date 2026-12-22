@@ -108,9 +108,10 @@ class PathPlanner:
             current = came_from[current]
             total_path.append(current)
         total_path.reverse()
+        path = np.array([self.to_world(i) for i in total_path])
         total_path[0] = self.start  # Ensure the first point is exactly the start
         total_path[-1] = self.goal  # Ensure the last point is exactly the goal
-        return np.array([np.array([i[0] * res, i[1] * res, i[2] * res]) for i in total_path])
+        return path
 
     def astar(self):
         if self.env.is_outside(self.start) or self.env.is_outside(self.goal) or self.env.is_collide(self.start) or self.env.is_collide(self.goal):
