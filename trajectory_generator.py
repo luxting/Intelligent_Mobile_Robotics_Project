@@ -14,4 +14,21 @@ existing trajectory generation code from others. Avoid using external packages
 beyond general scientific libraries such as numpy, math, or scipy. If you decide 
 to use additional packages, you must clearly explain the reason in your report.
 """
+import numpy as np
+import math
+
+def Time_Allocation(path:np.ndarray,v_avg=2.0,t_min=0.3):
+    t_k = np.zeros((path.shape[0]-1,1))
+    for i in range(path.shape[0]-1):
+        d_k = np.linalg.norm(path[i+1] - path[i])
+        t_k[i] = max(d_k / v_avg, t_min)
+    return t_k
+
+def Q_build(t_k):
+    Q = np.zeros((8*t_k.shape[0], 8*t_k.shape[0]))
+    for index in range(t_k.shape[0]):
+        Q_i = np.zeros((8,8))
+        for i in range(4,9):
+            for j in range(4,9):
+                Q_i[i,j] = (1/t_k[index]**7)*(math.factorial(i)*math.factorial(j)/math.factorial(i-4)/math.factorial(j-4)/(i+j-7))
 
