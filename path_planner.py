@@ -81,11 +81,13 @@ class PathPlanner:
         """
         if idx in node_free_cache:
             return node_free_cache[idx]
-        free = not self.env.is_outside(point) and not self.env.is_collide(point)
+        free = not self.env.is_outside(point) and not self.env.is_collide(point, epsilon=self.epsilon)
         node_free_cache[idx] = free
         return free
 
-    def is_segment_free(self, start_pt, end_pt, step=0.1,ep=0.2):
+    def is_segment_free(self, start_pt, end_pt, step=0.1,ep=None):
+        if ep is None:
+            ep = self.epsilon
         start_pt = np.array(start_pt)
         end_pt = np.array(end_pt)
         diff = end_pt - start_pt
@@ -109,12 +111,12 @@ class PathPlanner:
             total_path.append(current)
         total_path.reverse()
         path = np.array([self.to_world(i) for i in total_path])
-        total_path[0] = self.start  # Ensure the first point is exactly the start
-        total_path[-1] = self.goal  # Ensure the last point is exactly the goal
+        path[0] = self.start  # Ensure the first point is exactly the start
+        path[-1] = self.goal  # Ensure the last point is exactly the goal
         return path
 
     def astar(self):
-        if self.env.is_outside(self.start) or self.env.is_outside(self.goal) or self.env.is_collide(self.start) or self.env.is_collide(self.goal):
+        if self.env.is_outside(self.start) or self.env.is_outside(self.goal) or self.env.is_collide(self.start, epsilon=self.epsilon) or self.env.is_collide(self.goal, epsilon=self.epsilon):
             raise ValueError("Start or goal point is outside the environment boundaries or collides with an obstacle.")
         s_idx = self.to_idx(self.start)
         g_idx = self.to_idx(self.goal)
@@ -155,13 +157,15 @@ class PathPlanner:
         simplified = [path[0]]
         i = 0
         while i < len(path) - 1:
-            found  = i +1
+            found  = None
             for j in range(len(path)-1,i,-1):
                 if max_seg_len is not None and np.linalg.norm(path[j]-path[i]) > max_seg_len:
                     continue
                 if self.is_segment_free(path[i],path[j],step=step):
                     found = j
                     break
+            if found is None: 
+                raise RuntimeError(f"Cannot simplify path segment starting at index {i}.")
             simplified.append(path[found])
             i = found
         return np.array(simplified)
