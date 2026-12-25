@@ -245,7 +245,7 @@ def plot_trajectory(result, orig_path):
         ax.grid(True, linestyle="--", alpha=0.5)
         ax.legend(loc="best")
 
-    axes[0].set_title("3-Axis Minimum Snap Trajectory vs. Discrete Waypoints")
+    axes[0].set_title("Trajectory results")
     axes[-1].set_xlabel("Time t (s)")
     plt.tight_layout()
     plt.show()

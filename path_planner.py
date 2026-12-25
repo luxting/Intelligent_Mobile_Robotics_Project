@@ -94,11 +94,21 @@ class PathPlanner:
         dist = np.linalg.norm(diff)
         if dist < 1e-9:
             return (not self.env.is_collide(start_pt, epsilon=ep) and not self.env.is_outside(start_pt))
-        n_samples = max(2,int(math.ceil(dist / step)) + 1)
-        for alpha in np.linspace(0,1,n_samples):
-            pt = start_pt + alpha * diff
-            if self.env.is_collide(pt, epsilon=ep) or self.env.is_outside(pt):
+        A = np.array(start_pt[:2])
+        B = np.array(end_pt[:2])
+        for cx,cy,h,r in self.env.cylinders:
+            C = np.array([cx,cy])
+            t = np.dot(C - A,B - A) / np.linalg.norm(B - A)**2 if np.linalg.norm(B - A) > 1e-9 else 0
+            t = np.clip(t,0,1)
+            closest_point = A + t * (B - A)
+            if np.linalg.norm(closest_point - C) <= r +ep:
                 return False
+        
+        # n_samples = max(2,int(math.ceil(dist / step)) + 1)
+        # for alpha in np.linspace(0,1,n_samples):
+        #     pt = start_pt + alpha * diff
+        #     if self.env.is_collide(pt, epsilon=ep) or self.env.is_outside(pt):
+        #         return False
         return True
 
     def reconstruct_path(self, came_from, current, res):
