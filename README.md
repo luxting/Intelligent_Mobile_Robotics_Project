@@ -4,7 +4,7 @@
 numpy math matplotlib heapq dataclasses
 ```
 ## 运行代码
-如有基础环境，进入项目目录，运行一下命令查看算法效果：
+如有基础环境，进入项目目录，运行以下命令查看算法效果：
 ```
 python3 main.py
 ```
